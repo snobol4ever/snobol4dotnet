@@ -345,6 +345,23 @@ public partial class Executive
     private readonly Dictionary<string, int> RawLengths = [];
     private string? _consoleRawPending;
 
+    // A record ends at a line feed alone, as in SPITBOL: a carriage return is a character of its line ("0\r\n" reads "0\r", size 2), where
+    // TextReader.ReadLine also ends a line at a carriage return and drops it. The last record needs no line feed; none is read past the end
+    internal static string? ReadRecord(TextReader reader)
+    {
+        var c = reader.Read();
+        if (c < 0)
+            return null;
+        var record = new System.Text.StringBuilder();
+        while (c >= 0 && c != '\n')
+        {
+            record.Append((char)c);
+            c = reader.Read();
+        }
+
+        return record.ToString();
+    }
+
     private string? ReadRaw(int length, Func<char[], int, int, int> read)
     {
         var text = new System.Text.StringBuilder();
@@ -444,18 +461,18 @@ public partial class Executive
                 break;
 
             case "+console-input":
-                inputLine = ReadLineDelegate is not null ? ReadLineDelegate() : Console.ReadLine();
+                inputLine = ReadLineDelegate is not null ? ReadLineDelegate() : ReadRecord(Console.In);
                 break;
 
             case "+terminal-input":
-                inputLine = ReadLineDelegate is not null ? ReadLineDelegate() : TerminalReader()?.ReadLine();
+                inputLine = ReadLineDelegate is not null ? ReadLineDelegate() : TerminalReader() is { } terminal ? ReadRecord(terminal) : null;
                 break;
 
             default:
                 // the channel's one reader, so a SET on the channel moves what the variable reads next
                 var reader = ChannelReader(arg.InputChannel)!;
                 StreamReadersBySymbol[arg.Symbol] = reader;
-                inputLine = reader.ReadLine();
+                inputLine = ReadRecord(reader);
 
                 break;
         }

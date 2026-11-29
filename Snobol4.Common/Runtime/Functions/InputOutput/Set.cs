@@ -127,7 +127,7 @@ public partial class Executive
 
         while (position < startPosition && !sr.EndOfStream)
         {
-            sr.ReadLine();
+            ReadRecord(sr);
             position = GetActualPosition(sr);
             totalRecordCount++;
         }
@@ -139,7 +139,7 @@ public partial class Executive
 
         // Read offset records
         for (var l = 0; l < goalRecord && !sr.EndOfStream; ++l)
-            sr.ReadLine();
+            ReadRecord(sr);
     }
 
     private static long GetActualPosition(StreamReader reader)

@@ -1634,7 +1634,8 @@ public partial class Lexer
     {
         var secondLast = sourceLine.LexBody[^2].TokenType;
         
-        if (secondLast == Token.Type.COMMA || secondLast == openingType)
+        // a selection's own comma leaves a null alternative before its close too ((DIFFER(1,1),) is null, as in SPITBOL)
+        if (secondLast is Token.Type.COMMA or Token.Type.COMMA_CHOICE || secondLast == openingType)
         {
             return true;
         }
@@ -1642,7 +1643,7 @@ public partial class Lexer
         if (secondLast == Token.Type.SPACE && sourceLine.LexBody.Count >= 3)
         {
             var thirdLast = sourceLine.LexBody[^3].TokenType;
-            return thirdLast == Token.Type.COMMA || thirdLast == openingType;
+            return thirdLast is Token.Type.COMMA or Token.Type.COMMA_CHOICE || thirdLast == openingType;
         }
 
         return false;

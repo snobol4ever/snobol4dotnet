@@ -1757,6 +1757,8 @@ public partial class Lexer
         {
             Token.Type.SPACE or
             Token.Type.COMMA or
+            // a selection's own comma begins an alternative, so a bracket right after it groups ((1,(2,3)) is 1, as in SPITBOL)
+            Token.Type.COMMA_CHOICE or
             Token.Type.L_SQUARE or
             Token.Type.L_ANGLE or
             Token.Type.L_PAREN_CHOICE or
